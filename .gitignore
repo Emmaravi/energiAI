@@ -1,6 +1,13 @@
-venv/
+# Python & Venv
+**/venv/
 __pycache__/
 *.pyc
-mlruns/
-mlflow.db
-.pytest_cache/
+
+# MLflow & Logs
+**/mlruns/
+**/mlflow.db
+*.log
+
+# Node & Frontend
+**/node_modules/
+**/dist/
