@@ -13,6 +13,7 @@ function App() {
 
   const [prediction, setPrediction] = useState(null);
   const [anomaly, setAnomaly] = useState(null);
+  const [explanation, setExplanation] = useState(null);
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -60,6 +61,7 @@ function App() {
       if (!resAnom.ok) throw new Error("Erreur anomalie API");
       const dataAnom = await resAnom.json();
       setAnomaly(dataAnom.is_anomaly);
+      setExplanation(dataAnom.explanation);
     } catch (err) {
       console.error(err);
       alert("Erreur de communication avec FastAPI.");
@@ -134,7 +136,7 @@ function App() {
             </div>
           </div>
 
-          <div className={`p-6 rounded-2xl border shadow-xl flex items-center justify-between ${
+          <div className={`p-6 rounded-2xl border shadow-xl flex items-start justify-between gap-4 ${
             anomaly === null ? 'bg-slate-800/50 border-slate-700/50' : 
             anomaly ? 'bg-rose-950/30 border-rose-500/50 text-rose-200' : 'bg-emerald-950/30 border-emerald-500/50 text-emerald-200'
           }`}>
@@ -143,9 +145,16 @@ function App() {
               <p className="text-lg font-bold mt-1">
                 {anomaly === null ? "Non analysé" : anomaly ? "Alerte : Anomalie !" : "Statut Normal"}
               </p>
+              {explanation && (
+                <p className="text-xs text-slate-300 mt-2 leading-relaxed">
+                  {explanation}
+                </p>
+              )}
             </div>
             {anomaly !== null && (
-              anomaly ? <AlertTriangle className="w-8 h-8 text-rose-400" /> : <Activity className="w-8 h-8 text-emerald-400" />
+              <div className="shrink-0 mt-1">
+                {anomaly ? <AlertTriangle className="w-8 h-8 text-rose-400" /> : <Activity className="w-8 h-8 text-emerald-400" />}
+              </div>
             )}
           </div>
         </div>

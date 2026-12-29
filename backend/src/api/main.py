@@ -40,6 +40,29 @@ class EnergyFeatures(BaseModel):
     temperature: float = Field(..., description="Température extérieure (°C)", example=22.5)
     previous_consumption: float = Field(..., description="Consommation de l'heure précédente (kWh)", example=210.0)
 
+def generate_explanation(data: EnergyFeatures, is_anomaly: bool) -> str:
+    if not is_anomaly:
+        return "La consommation est cohérente avec les habitudes enregistrées pour cette plage horaire."
+
+    reasons = []
+    if data.previous_consumption > 500:
+        reasons.append(f"une consommation précédente très élevée ({data.previous_consumption} kWh)")
+    elif data.previous_consumption < 50:
+        reasons.append(f"une consommation précédente anormalement basse ({data.previous_consumption} kWh)")
+
+    if 0 <= data.hour <= 5 and data.previous_consumption > 300:
+        reasons.append(f"un pic inhabituel en pleine nuit ({data.hour}h)")
+
+    if data.temperature < 5 or data.temperature > 35:
+        reasons.append(f"une température extrême ({data.temperature} °C)")
+
+    if data.is_weekend == 1 and data.previous_consumption > 400:
+        reasons.append("une forte activité un jour de week-end")
+
+    if reasons:
+        return "Anomalie détectée en raison de : " + ", ".join(reasons) + "."
+    return "Combinaison inhabituelle de paramètres (heure, température ou consommation) par rapport aux données d'entraînement."
+
 @app.get("/")
 def read_root():
     return {"message": "Bienvenue sur l'API EnergiAI !"}
@@ -74,4 +97,10 @@ def detect_anomaly(data: EnergyFeatures):
     ]], columns=['hour', 'day_of_week', 'month', 'is_weekend', 'temperature', 'previous_consumption'])
 
     anomaly_score = anomaly_model.predict(features)[0]
-    return {"is_anomaly": bool(anomaly_score == -1)}
+    is_anom = bool(anomaly_score == -1)
+    explanation = generate_explanation(data, is_anom)
+
+    return {
+        "is_anomaly": is_anom,
+        "explanation": explanation
+    }
