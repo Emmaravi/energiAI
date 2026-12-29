@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Activity, AlertTriangle, Zap, Thermometer, Calendar, Clock } from 'lucide-react';
+import Instructions from './components/Instructions';
 
 function App() {
   const [formData, setFormData] = useState({
@@ -47,7 +48,7 @@ function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      
+
       if (!resPred.ok) throw new Error("Erreur prédiction API");
       const dataPred = await resPred.json();
       setPrediction(dataPred.predicted_kwh);
@@ -70,95 +71,198 @@ function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 p-6">
-      <header className="max-w-4xl mx-auto mb-8 flex items-center justify-between border-b border-slate-800 pb-4">
-        <div className="flex items-center space-x-3">
-          <Zap className="w-8 h-8 text-emerald-400" />
-          <h1 className="text-2xl font-bold tracking-wider">EnergiAI <span className="text-emerald-400 text-sm font-normal">Dashboard</span></h1>
-        </div>
-        <div className="text-xs bg-slate-800 px-3 py-1 rounded-full text-emerald-400 border border-emerald-500/30">
-          ● API FastAPI
-        </div>
-      </header>
+    <div className="min-h-screen bg-slate-950 text-slate-100 p-6 relative overflow-hidden">
+      {/* Motif de grille subtil en arrière-plan */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-20"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(52, 211, 153, 0.12) 1px, transparent 1px), linear-gradient(to bottom, rgba(52, 211, 153, 0.12) 1px, transparent 1px)',
+          backgroundSize: '36px 36px'
+        }}
+      />
+      {/* Halos lumineux ambiants */}
+      <div className="pointer-events-none absolute -top-24 -left-24 w-96 h-96 bg-emerald-500/20 rounded-full blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-24 -right-24 w-96 h-96 bg-cyan-500/15 rounded-full blur-3xl" />
 
-      <main className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
-        <div className="bg-slate-800/50 p-6 rounded-2xl border border-slate-700/50 shadow-xl">
-          <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-            <Activity className="w-5 h-5 text-emerald-400" /> Données d'entrée
-          </h2>
-          
-          <form onSubmit={handlePredict} className="space-y-4">
-            <div>
-              <label className="text-xs text-slate-400 flex items-center gap-1 mb-1"><Clock className="w-3.5 h-3.5"/> Heure (0-23)</label>
-              <input type="number" name="hour" value={formData.hour} onChange={handleChange} min="0" max="23" className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-emerald-400" />
+      <div className="relative z-10">
+        <header className="max-w-4xl mx-auto mb-8 flex items-center justify-between border-b border-slate-800/80 pb-4">
+          <div className="flex items-center space-x-3">
+            <div className="p-2 rounded-xl bg-emerald-500/10 border border-emerald-500/30 shadow-lg shadow-emerald-500/10">
+              <Zap className="w-7 h-7 text-emerald-400" />
             </div>
+            <h1 className="text-2xl font-bold tracking-wider">
+              EnergiAI <span className="text-emerald-400 text-sm font-normal">Dashboard</span>
+            </h1>
+          </div>
+          <div className="text-xs bg-slate-900/70 backdrop-blur-md px-3 py-1.5 rounded-full text-emerald-400 border border-emerald-500/30">
+            ● API FastAPI
+          </div>
+        </header>
 
-            <div className="grid grid-cols-2 gap-4">
+        <Instructions />
+
+        <main className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="bg-slate-900/60 backdrop-blur-md p-6 rounded-2xl border border-slate-700/60 shadow-2xl">
+            <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
+              <Activity className="w-5 h-5 text-emerald-400" /> Données d'entrée
+            </h2>
+
+            <form onSubmit={handlePredict} className="space-y-4">
               <div>
-                <label className="text-xs text-slate-400 flex items-center gap-1 mb-1"><Calendar className="w-3.5 h-3.5"/> Jour (0-6)</label>
-                <input type="number" name="day_of_week" value={formData.day_of_week} onChange={handleChange} min="0" max="6" className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-emerald-400" />
+                <label className="text-xs text-slate-400 flex items-center gap-1 mb-1">
+                  <Clock className="w-3.5 h-3.5" /> Heure (0-23)
+                </label>
+                <input
+                  type="number"
+                  name="hour"
+                  value={formData.hour}
+                  onChange={handleChange}
+                  min="0"
+                  max="23"
+                  className="w-full bg-slate-950/70 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-emerald-400 transition"
+                />
               </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs text-slate-400 flex items-center gap-1 mb-1">
+                    <Calendar className="w-3.5 h-3.5" /> Jour (0-6)
+                  </label>
+                  <input
+                    type="number"
+                    name="day_of_week"
+                    value={formData.day_of_week}
+                    onChange={handleChange}
+                    min="0"
+                    max="6"
+                    className="w-full bg-slate-950/70 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-emerald-400 transition"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-slate-400 mb-1 block">Mois (1-12)</label>
+                  <input
+                    type="number"
+                    name="month"
+                    value={formData.month}
+                    onChange={handleChange}
+                    min="1"
+                    max="12"
+                    className="w-full bg-slate-950/70 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-emerald-400 transition"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-xs text-slate-400 mb-1 block">Week-end (0/1)</label>
+                  <input
+                    type="number"
+                    name="is_weekend"
+                    value={formData.is_weekend}
+                    onChange={handleChange}
+                    min="0"
+                    max="1"
+                    className="w-full bg-slate-950/70 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-emerald-400 transition"
+                  />
+                </div>
+                <div>
+                  <label className="text-xs text-slate-400 flex items-center gap-1 mb-1">
+                    <Thermometer className="w-3.5 h-3.5" /> Temp. (°C)
+                  </label>
+                  {/* Passage en type text pour contourner les bugs HTML5 */}
+                  <input
+                    type="text"
+                    inputMode="decimal"
+                    name="temperature"
+                    value={formData.temperature}
+                    onChange={handleChange}
+                    className="w-full bg-slate-950/70 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-emerald-400 transition"
+                  />
+                </div>
+              </div>
+
               <div>
-                <label className="text-xs text-slate-400 mb-1 block">Mois (1-12)</label>
-                <input type="number" name="month" value={formData.month} onChange={handleChange} min="1" max="12" className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-emerald-400" />
+                <label className="text-xs text-slate-400 mb-1 block">Conso. précédente (kWh)</label>
+                {/* Passage en type text */}
+                <input
+                  type="text"
+                  inputMode="decimal"
+                  name="previous_consumption"
+                  value={formData.previous_consumption}
+                  onChange={handleChange}
+                  className="w-full bg-slate-950/70 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-emerald-400 transition"
+                />
               </div>
-            </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="text-xs text-slate-400 mb-1 block">Week-end (0/1)</label>
-                <input type="number" name="is_weekend" value={formData.is_weekend} onChange={handleChange} min="0" max="1" className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-emerald-400" />
-              </div>
-              <div>
-                <label className="text-xs text-slate-400 flex items-center gap-1 mb-1"><Thermometer className="w-3.5 h-3.5"/> Temp. (°C)</label>
-                {/* Passage en type text pour contourner les bugs HTML5 */}
-                <input type="text" inputMode="decimal" name="temperature" value={formData.temperature} onChange={handleChange} className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-emerald-400" />
-              </div>
-            </div>
-
-            <div>
-              <label className="text-xs text-slate-400 mb-1 block">Conso. précédente (kWh)</label>
-              {/* Passage en type text */}
-              <input type="text" inputMode="decimal" name="previous_consumption" value={formData.previous_consumption} onChange={handleChange} className="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-emerald-400" />
-            </div>
-
-            <button type="submit" disabled={loading} className="w-full bg-emerald-500 hover:bg-emerald-600 font-semibold text-slate-950 py-3 rounded-lg transition duration-200 mt-2 shadow-lg shadow-emerald-500/20">
-              {loading ? "Analyse..." : "Lancer la prédiction"}
-            </button>
-          </form>
-        </div>
-
-        <div className="flex flex-col justify-between space-y-6">
-          <div className="bg-slate-800/50 p-6 rounded-2xl border border-slate-700/50 shadow-xl flex-1 flex flex-col justify-center items-center text-center">
-            <h3 className="text-sm text-slate-400 uppercase tracking-wider mb-2">Consommation Estimée</h3>
-            <div className="text-4xl font-extrabold text-emerald-400">
-              {prediction !== null ? `${prediction} kWh` : "---"}
-            </div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-emerald-500 hover:bg-emerald-400 font-semibold text-slate-950 py-3 rounded-lg transition duration-200 mt-2 shadow-lg shadow-emerald-500/25 disabled:opacity-60"
+              >
+                {loading ? "Analyse..." : "Lancer la prédiction"}
+              </button>
+            </form>
           </div>
 
-          <div className={`p-6 rounded-2xl border shadow-xl flex items-start justify-between gap-4 ${
-            anomaly === null ? 'bg-slate-800/50 border-slate-700/50' : 
-            anomaly ? 'bg-rose-950/30 border-rose-500/50 text-rose-200' : 'bg-emerald-950/30 border-emerald-500/50 text-emerald-200'
-          }`}>
-            <div>
-              <h3 className="text-sm uppercase tracking-wider text-slate-400">Détection d'Anomalie</h3>
-              <p className="text-lg font-bold mt-1">
-                {anomaly === null ? "Non analysé" : anomaly ? "Alerte : Anomalie !" : "Statut Normal"}
-              </p>
-              {explanation && (
-                <p className="text-xs text-slate-300 mt-2 leading-relaxed">
-                  {explanation}
+          <div className="flex flex-col justify-between space-y-6">
+            {/* Carte prédiction avec onde énergétique SVG intégrée */}
+            <div className="relative overflow-hidden bg-slate-900/60 backdrop-blur-md p-6 rounded-2xl border border-slate-700/60 shadow-2xl flex-1 flex flex-col justify-center items-center text-center">
+              <svg
+                className="pointer-events-none absolute inset-x-0 bottom-0 w-full h-28 opacity-25 text-emerald-400"
+                viewBox="0 0 400 100"
+                preserveAspectRatio="none"
+              >
+                <path
+                  d="M0,70 C60,20 120,90 190,45 C260,0 320,80 400,30 L400,100 L0,100 Z"
+                  fill="currentColor"
+                />
+              </svg>
+              <div className="relative z-10">
+                <h3 className="text-sm text-slate-400 uppercase tracking-wider mb-2">
+                  Consommation Estimée
+                </h3>
+                <div className="text-5xl font-extrabold text-emerald-400 drop-shadow">
+                  {prediction !== null ? `${prediction} kWh` : "---"}
+                </div>
+              </div>
+            </div>
+
+            <div
+              className={`p-6 rounded-2xl border backdrop-blur-md shadow-2xl flex items-start justify-between gap-4 transition ${
+                anomaly === null
+                  ? 'bg-slate-900/60 border-slate-700/60'
+                  : anomaly
+                  ? 'bg-rose-950/50 border-rose-500/60 text-rose-200 shadow-rose-900/30'
+                  : 'bg-emerald-950/50 border-emerald-500/60 text-emerald-200 shadow-emerald-900/30'
+              }`}
+            >
+              <div>
+                <h3 className="text-sm uppercase tracking-wider text-slate-400">
+                  Détection d'Anomalie
+                </h3>
+                <p className="text-lg font-bold mt-1">
+                  {anomaly === null ? "Non analysé" : anomaly ? "Alerte : Anomalie !" : "Statut Normal"}
                 </p>
+                {explanation && (
+                  <p className="text-xs text-slate-300 mt-2 leading-relaxed">
+                    {explanation}
+                  </p>
+                )}
+              </div>
+              {anomaly !== null && (
+                <div className="shrink-0 mt-1">
+                  {anomaly ? (
+                    <AlertTriangle className="w-8 h-8 text-rose-400" />
+                  ) : (
+                    <Activity className="w-8 h-8 text-emerald-400" />
+                  )}
+                </div>
               )}
             </div>
-            {anomaly !== null && (
-              <div className="shrink-0 mt-1">
-                {anomaly ? <AlertTriangle className="w-8 h-8 text-rose-400" /> : <Activity className="w-8 h-8 text-emerald-400" />}
-              </div>
-            )}
           </div>
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }
