@@ -134,7 +134,7 @@ function App() {
         <main className="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="bg-slate-900/60 backdrop-blur-md p-6 rounded-2xl border border-slate-700/60 shadow-2xl">
             <h2 className="text-lg font-semibold mb-4 flex items-center gap-2">
-              <Activity className="w-5 h-5 text-emerald-400" /> Données d'entrée
+              <Activity className="w-5 h-5 text-emerald-400" /> Données D'entrée
             </h2>
 
             <form onSubmit={handlePredict} className="space-y-4">
