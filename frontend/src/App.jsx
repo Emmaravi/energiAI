@@ -2,6 +2,49 @@ import React, { useState } from 'react';
 import { Activity, AlertTriangle, Zap, Thermometer, Calendar, Clock } from 'lucide-react';
 import Instructions from './components/Instructions';
 
+const RENDER_API_URL = 'https://energiai-backend-an15.onrender.com';
+const LOCAL_API_URL = 'http://127.0.0.1:8000';
+
+const CANDIDATE_API_URLS = [
+  import.meta.env.VITE_API_URL,
+  RENDER_API_URL,
+  LOCAL_API_URL,
+]
+  .filter(Boolean)
+  .map((url) => url.replace(/\/+$/, ''));
+
+const UNIQUE_API_URLS = [...new Set(CANDIDATE_API_URLS)];
+
+async function postApi(endpoint, payload, timeoutMs = 12000) {
+  let lastError = null;
+
+  for (const baseUrl of UNIQUE_API_URLS) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const response = await fetch(`${baseUrl}${endpoint}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} sur ${baseUrl}`);
+      }
+
+      return await response.json();
+    } catch (err) {
+      lastError = err;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  throw lastError || new Error('Aucune API disponible');
+}
+
 function App() {
   const [formData, setFormData] = useState({
     hour: 14,
@@ -43,24 +86,10 @@ function App() {
     };
 
     try {
-      const resPred = await fetch('http://127.0.0.1:8000/predict', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-
-      if (!resPred.ok) throw new Error("Erreur prédiction API");
-      const dataPred = await resPred.json();
+      const dataPred = await postApi('/predict', payload);
       setPrediction(dataPred.predicted_kwh);
 
-      const resAnom = await fetch('http://127.0.0.1:8000/detect-anomaly', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
-      });
-
-      if (!resAnom.ok) throw new Error("Erreur anomalie API");
-      const dataAnom = await resAnom.json();
+      const dataAnom = await postApi('/detect-anomaly', payload);
       setAnomaly(dataAnom.is_anomaly);
       setExplanation(dataAnom.explanation);
     } catch (err) {
